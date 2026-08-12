@@ -1,0 +1,20 @@
+# Node 依賴項
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 本地 SQLite 資料庫 (包含測試數據與帳號資訊，勿上傳至 GitHub)
+server/database.db
+
+# 系統與 IDE 設定檔
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# 文件
+docs/
+.superpowers/

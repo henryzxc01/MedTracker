@@ -1,0 +1,10 @@
+{
+  "short_name": "MedTracker",
+  "name": "MedTracker Pro - 用藥提醒與健康分析",
+  "icons": [],
+  "start_url": "/",
+  "background_color": "#0f172a",
+  "theme_color": "#38bdf8",
+  "display": "standalone",
+  "orientation": "portrait"
+}

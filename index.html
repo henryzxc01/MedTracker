@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="description" content="MedTracker Pro - 智慧用藥提醒與健康順從率分析平台" />
+    <title>MedTracker Pro - 用藥提醒與健康分析</title>
+    <!-- 引入全域樣式 -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- 頂部導覽列 Navbar -->
+      <nav class="glass-card" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding: 16px 24px;">
+        <div style="display: flex; align-items: center; gap: 12px; cursor: pointer;" onclick="renderApp()">
+          <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #0f172a; padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 1.2rem;">
+            💊
+          </div>
+          <div>
+            <h1 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main);">MedTracker Pro</h1>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">智慧用藥提醒與健康順從率分析平台</p>
+          </div>
+        </div>
+
+        <!-- 中間分頁頁籤 (已登入時顯示) -->
+        <div id="navbar-tabs" style="display: flex; gap: 8px;">
+          <button class="nav-tab active" data-tab="today">⏰ 今日服藥打卡</button>
+          <button class="nav-tab" data-tab="dashboard">📊 服藥順從率分析</button>
+          <button class="nav-tab" data-tab="medications">💊 藥品庫管理</button>
+        </div>
+
+        <!-- 右側會員登入狀態與動作按鈕 -->
+        <div id="navbar-user-area">
+          <!-- 由 app.js 動態渲染 -->
+        </div>
+      </nav>
+
+      <!-- 未登入時顯示的歡迎卡片 -->
+      <div id="welcome-card" class="glass-card" style="text-align: center; padding: 60px 20px;">
+        <h2 style="font-size: 2rem; margin-bottom: 12px;">歡迎使用 MedTracker Pro</h2>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">
+          請先登入或註冊帳號，開始體驗智慧用藥提醒與服藥順從率分析。
+        </p>
+        <button class="btn btn-primary" style="padding: 12px 32px; font-size: 1.1rem;" onclick="openAuthModal()">
+          登入 / 註冊
+        </button>
+      </div>
+
+      <!-- 已登入時的主內容區域 (透過 activeTab 切換內容) -->
+      <main id="main-content" style="display: none;">
+        <!-- Tab 1: 今日打卡 -->
+        <div id="tab-today"></div>
+
+        <!-- Tab 2: 健康分析 -->
+        <div id="tab-dashboard" style="display: none;"></div>
+
+        <!-- Tab 3: 藥品管理 -->
+        <div id="tab-medications" style="display: none;"></div>
+      </main>
+    </div>
+
+    <!-- 1. 會員登入 / 註冊 彈出視窗 (Auth Modal) -->
+    <div id="auth-modal" class="modal-overlay hidden">
+      <div class="glass-card" style="width: 100%; max-width: 420px; position: relative;">
+        <button onclick="closeAuthModal()" style="position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;">
+          ✖
+        </button>
+
+        <h2 id="auth-modal-title" style="margin-bottom: 8px; text-align: center;">🔑 會員登入</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 24px; font-size: 0.9rem;">
+          歡迎回來！請輸入您的帳號密碼
+        </p>
+
+        <!-- 錯誤訊息提示區 -->
+        <div id="auth-error-box" style="display: none; background: var(--danger-glow); border: 1px solid var(--danger); color: #fca5a5; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem;"></div>
+
+        <form id="auth-form" data-mode="login" style="display: flex; flex-direction: column; gap: 16px;">
+          <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-muted);">帳號名稱</label>
+            <input type="text" id="auth-username" class="input-field" placeholder="請輸入帳號" required />
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-muted);">密碼</label>
+            <input type="password" id="auth-password" class="input-field" placeholder="請輸入密碼" required />
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="margin-top: 8px; padding: 12px;">
+            登入系統
+          </button>
+        </form>
+
+        <div style="margin-top: 20px; text-align: center;">
+          <button id="auth-toggle-btn" onclick="toggleAuthMode(document.getElementById('auth-form').getAttribute('data-mode') !== 'login')" style="background: none; border: none; color: var(--primary); cursor: pointer; font-size: 0.9rem;">
+            還沒有帳號？點此免費註冊
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 新增藥品提醒 彈出視窗 (Add Medication Modal) -->
+    <div id="add-med-modal" class="modal-overlay hidden">
+      <div class="centered-card-modal">
+        <button onclick="closeAddMedModal()" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: var(--text-muted); border-radius: 50%; width: 32px; height: 32px; cursor: pointer;">
+          ✖
+        </button>
+
+        <div style="text-align: center; margin-bottom: 24px;">
+          <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2)); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.3); margin-bottom: 12px; font-size: 1.5rem;">
+            🔔
+          </div>
+          <h3 style="font-size: 1.4rem; font-weight: 700; color: var(--text-main);">新增藥物提醒</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">設定每日服藥時間與用量排程</p>
+        </div>
+
+        <form id="add-med-form" style="display: flex; flex-direction: column; gap: 20px;">
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">💊 藥品名稱</label>
+            <input type="text" id="med-name" class="input-field" placeholder="例如：普拿疼 500mg、降血壓藥..." required />
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">🔢 單次用量與單位</label>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
+              <input type="text" id="med-dosage" class="input-field" value="1" required />
+              <select id="med-unit" class="input-field" style="cursor: pointer;">
+                <option value="錠">錠</option>
+                <option value="顆">顆</option>
+                <option value="mL">mL</option>
+                <option value="mg">mg</option>
+                <option value="包">包</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">⏰ 每日提醒時間</label>
+            <input type="time" id="med-time" class="input-field" value="08:00" required style="font-size: 1.1rem; font-weight: 600; text-align: center; cursor: pointer;" />
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">📝 用法備註 (選填)</label>
+            <input type="text" id="med-notes" class="input-field" placeholder="例如：飯後服用、睡前服用..." />
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08);">
+            <button type="button" class="btn btn-outline" onclick="closeAddMedModal()">取消</button>
+            <button type="submit" class="btn btn-primary" style="padding: 10px 28px; font-weight: 700;">儲存藥品提醒</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. 匯出報告 彈出視窗 (Report Modal) -->
+    <div id="report-modal" class="modal-overlay hidden">
+      <div class="glass-card" style="width: 100%; max-width: 460px; position: relative;">
+        <button onclick="closeReportModal()" style="position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;">
+          ✖
+        </button>
+
+        <h2 style="margin-bottom: 8px;">📄 回診醫療報告匯出</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px;">
+          將近期的服藥紀錄與順從率匯出成標準格式，提供給主治醫師作為臨床開藥參考。
+        </p>
+
+        <div onclick="exportCSVReport()" class="report-option" style="padding: 16px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(15, 23, 42, 0.5); display: flex; align-items: center; gap: 16px; cursor: pointer;">
+          <div style="background: rgba(34, 197, 94, 0.15); color: var(--success); padding: 12px; border-radius: 10px; font-size: 1.5rem;">
+            📊
+          </div>
+          <div>
+            <h4 style="color: var(--text-main);">匯出 Excel / CSV 表格報告</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">包含每日詳細服藥時間與打卡狀態紀錄</p>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; text-align: right;">
+          <button class="btn btn-outline" onclick="closeReportModal()">關閉</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 清除紀錄確認 彈出視窗 (Confirm Clear Modal) -->
+    <div id="confirm-clear-modal" class="modal-overlay hidden">
+      <div class="centered-card-modal" style="max-width: 420px; text-align: center;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; background: var(--danger-glow); color: var(--danger); margin-bottom: 16px; font-size: 1.6rem;">
+          ⚠️
+        </div>
+
+        <h3 style="font-size: 1.3rem; color: var(--text-main); margin-bottom: 8px;">確定要清空所有紀錄？</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px;">
+          這將會清除您所有的歷史服藥打卡數據與順從率統計。此操作將無法復原。
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 12px;">
+          <button class="btn btn-outline" onclick="closeConfirmClearModal()">取消</button>
+          <button class="btn btn-danger" onclick="handleConfirmClearLogs()">確定清除所有紀錄</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 引入 JavaScript 邏輯腳本 -->
+    <script src="./api.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

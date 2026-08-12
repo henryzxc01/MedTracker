@@ -1,0 +1,9 @@
+{
+  "name": "medtracker-vanilla",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "start.bat",
+    "server": "node server/server.js"
+  }
+}
